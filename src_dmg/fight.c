@@ -286,19 +286,14 @@ static void random_kf_action(uint8_t is_man)
         } else {
             uint8_t y = is_man ? find_kf(kf_id) : find_npc_kf(kf_id);
             uint8_t level = 0;
-            uint8_t x = 0;
+            uint8_t x = 1;  /* 第一招門檻為 0，從第二招起查。 */
 
             if (y != 0xFF)
                 level = is_man ? hero.man_kf[y + 1] : npc_kf[y + 1];
             /* new_random:x = 等級門檻 <= level 的動作數(上限 num) */
-            for (;;) {
-                if (level < tb8(rec + 2 + (uint16_t)x * 12))
-                    break;
-                if (x >= num)
-                    break;
+            while (x < num && level >= tb8(rec + 2 + (uint16_t)x * 12))
                 x++;
-            }
-            r = (uint8_t)random_it(x ? x : 1);
+            r = (uint8_t)random_it(x);
         }
         e = rec + 2 + (uint16_t)r * 12;
         damage_type = tb8(e + 1);

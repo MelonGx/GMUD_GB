@@ -11,6 +11,7 @@
 #include "goods.h"
 #include "goods_impl.h"
 #include "save.h"
+#include "victory.h"
 #include "text.h"
 #include "menu.h"
 #include "ui.h"
@@ -37,6 +38,7 @@ uint8_t add_goods(uint8_t id) BANKED
     }
     for (x = 0; x < MAX_GOODS * 2; x += 2) {
         if (hero.man_goods[x + 1] == 0) {
+            victory_reuse(x);
             GOODS_ADD_EMPTY(hero.man_goods, x, id);
         }
     }

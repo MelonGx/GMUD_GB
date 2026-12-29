@@ -24,7 +24,8 @@
 #include "link.h"
 #include "nf.h"
 
-__at(0xBD80) uint8_t net_pkt[250];
+__at(SRAM_NET_PKT) uint8_t net_pkt[LINK_PKT_SIZE];
+typedef char net_pkt_fits[(SRAM_NET_PKT + sizeof net_pkt <= 0xC000) ? 1 : -1];
 uint8_t nf_over;
 
 extern const cmenu_t netgame_menu;      /* nf_home.c(bank 25) */

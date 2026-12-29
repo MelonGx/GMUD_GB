@@ -19,6 +19,7 @@
 #include "goods.h"
 #include "goods_impl.h"
 #include "save.h"
+#include "victory.h"
 #include "text.h"
 #include "skill.h"
 #include "menu.h"
@@ -200,7 +201,7 @@ static uint8_t use_goods(void)
 /* 等效 diu_goods:未裝備才減一件 */
 static uint8_t diu_goods(void)
 {
-    uint8_t x = find_goods(goods_id);
+    uint8_t x = victory_consumable(goods_id);
 
     if (x != 0xFF && !(hero.man_goods[x] & 0x80))
         hero.man_goods[x + 1]--;

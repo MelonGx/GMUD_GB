@@ -21,6 +21,7 @@
 #include <string.h>
 #include "save.h"
 #include "sram_layout.h"
+#include "victory.h"
 
 hero_save_t hero;
 
@@ -135,6 +136,11 @@ uint8_t save_load(void) BANKED
         return 0;
     }
     memcpy(&hero, filebuf, SAVE_SIZE);
+    /* setup_attr 在 check_player 前就會查武功表。 */
+    if (hero.man_kfnum > MAX_KF)
+        hero.man_kfnum = MAX_KF;
+    hero.man_name[MAX_NAME] = 0;
+    victory_load();
     return 1;
 }
 
@@ -150,6 +156,7 @@ void save_store(void) BANKED
 
     /* 等效原版 set_save_data */
     memcpy(filebuf, &hero, SAVE_SIZE);
+    victory_filter_save((hero_save_t *)filebuf);
     get_checksum(filebuf, filebuf + SAVE_SIZE);
     s1 = DIV_REG;               /* 替代 game_second_m2(熵源) */
     s2 = DIV_REG ^ 0xA5;        /* 替代 getms */
@@ -163,6 +170,7 @@ void save_store(void) BANKED
 
 void save_wipe(void) BANKED
 {
+    victory_reset_slot();
     memset(SLOT_BASE(), 0, FILE_SIZE);
 }
 
@@ -222,6 +230,7 @@ void task_bind_new(void) BANKED
 {
     uint8_t ow = owner_get();
 
+    victory_reset_slot();
     if (ow != active_slot)
         task_snap_out();
     memset(TASK_WORK, 0, TASK_LEN);

@@ -24,6 +24,7 @@
 #include <string.h>
 #include "game.h"
 #include "save.h"
+#include "victory.h"
 #include "text.h"
 #include "task.h"
 #include "task_msgs.h"
@@ -463,7 +464,7 @@ static void query_if_give(void)
     format_string(tm_if_give_msg);
     if (!confirm_box(6, 0, 6 + 12 * 12, 26, NULL))
         return;
-    x = find_goods(task_buf[1]);
+    x = victory_consumable(task_buf[1]);
     hero.man_goods[x + 1]--;
     set_quest_over(task_buf[0]);
     task_buf[1] = QUEST_OVER;
@@ -966,9 +967,10 @@ static uint8_t pyh_task(void)
 #define nq_give_count (task_gbuf[4])
 #define nq_receive_id (task_gbuf[5])
 
-/* 訊息窗:讀 456B(256B 尋址窗 + 200B 拷貝保底,同原版 data_read_buf 語義) */
+/* 對話表最後一組緊貼文字庫末端。 */
 #define nq_window quest_list
-#define NQ_WINDOW_LEN 456
+#define NQ_WINDOW_LEN 256
+#define NQ_MESSAGE_LEN 80
 
 /* 等效 find_id:npc_id_tbl 掃描 located_id;0xFF=沒有 */
 static uint8_t nq_find_id(void)
@@ -1007,7 +1009,7 @@ static uint16_t nq_get_n_msg(uint8_t x)
 /* 等效 move_text+show_talk_msg:原文直出(原版不過 format_string) */
 static void nq_show(uint16_t o)
 {
-    memcpy(OutBuf, nq_window + o, 200);
+    memcpy(OutBuf, nq_window + o, NQ_MESSAGE_LEN);
     show_talk_msg();
 }
 
@@ -1022,7 +1024,9 @@ static uint8_t npc_quest(void)
 
     base = res_read16(&textbank_res, TC_NPC_QUEST << 1);
     res_read(&textbank_res, base + (uint16_t)y * 5, nq_msg_addr, 5);
-    res_read(&textbank_res, rd16(nq_msg_addr), nq_window, NQ_WINDOW_LEN);
+    o = rd16(nq_msg_addr);
+    base = (uint16_t)TEXTBANK_SIZE - o;
+    res_read(&textbank_res, o, nq_window, base < NQ_WINDOW_LEN ? base : NQ_WINDOW_LEN);
 
     n = nq_window[0];                       /* msg_number */
     nq_show(nq_get_n_msg((uint8_t)random_it(n)));
@@ -1041,7 +1045,7 @@ static uint8_t npc_quest(void)
         goto out;
     scroll_to_lcd();
 
-    x = find_goods(nq_give_id);
+    x = victory_consumable(nq_give_id);
     hero.man_goods[x + 1] -= nq_give_count;
     add_goods(nq_receive_id);
 

@@ -3,6 +3,6 @@
 #define GUIDE_RES_H
 #include "res.h"
 
-#define GUIDE_SIZE 21765UL
+#define GUIDE_SIZE 21967UL
 extern const res_t guide_res;
 #endif

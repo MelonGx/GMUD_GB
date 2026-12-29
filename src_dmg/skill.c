@@ -6,6 +6,7 @@
  * man_state(hero.man_name 起)或 npc_state。
  */
 #include <gb/gb.h>
+#include <stddef.h>
 #include <string.h>
 #include "game.h"       /* busy_flag */
 #include "gamedata.h"
@@ -63,15 +64,38 @@ uint8_t find_kf(uint8_t id)
 }
 
 /* 等效 npc.s find_npc_kf:npc_kf 2B/條(id 等級) */
-uint8_t find_npc_kf(uint8_t id)
+typedef char npc_kf_layout[(offsetof(npc_state_t, npc_kfnum) == 52
+                            && sizeof npc_kf == 40) ? 1 : -1];
+uint8_t find_npc_kf(uint8_t id) __naked
 {
-    uint8_t x, y;
-
-    for (x = 0, y = 0; x < npc.npc_kfnum; x++, y += 2) {
-        if (npc_kf[y] == id)
-            return y;
-    }
-    return 0xFF;
+    id;
+    /* E = 技能編號，B = 剩餘筆數，C = 表內位移。 */
+__asm
+    ld e, a
+    ld a, (#_npc + 52)
+    or a, a
+    jr z, 3$
+    cp a, #21
+    jr c, 1$
+    ld a, #20
+1$:
+    ld b, a
+    ld c, #0
+    ld hl, #_npc_kf
+2$:
+    ld a, (hl+)
+    cp a, e
+    ld a, c
+    ret z
+    inc hl
+    inc c
+    inc c
+    dec b
+    jr nz, 2$
+3$:
+    ld a, #0xff
+    ret
+__endasm;
 }
 
 /* 等效 skill.s get_kf_attr(a1 = kf_attr_tbl + id*2) */

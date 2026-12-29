@@ -15,6 +15,7 @@
 #include "le16_write_body.h"
 #include "menu.h"
 #include "save.h"
+#include "victory.h"
 #include "text.h"
 #include "ui.h"
 
@@ -427,6 +428,20 @@ static uint8_t choose_slots(const uint8_t *ids, uint8_t count,
     }
 }
 
+/* 只有確定提交後，才解除被替換或重新填入的臨時獎品格。 */
+static void commit_loot(const uint8_t *bag, uint8_t candidates)
+{
+    uint8_t i;
+
+    for (i = 0; i < candidates; i++)
+        if (candidate_selected(i))
+            victory_reuse(loot_slot_map[i]);
+    for (i = 0; i < 2 * MAX_GOODS; i += 2)
+        if (!hero.man_goods[i + 1] && bag[i + 1])
+            victory_reuse(i);
+    memcpy(hero.man_goods, bag, 2 * MAX_GOODS);
+}
+
 uint8_t battle_loot_resolve(uint8_t *ids, uint8_t count) BANKED
 {
     uint8_t i, got_mask = 0, need, candidate_count;
@@ -448,7 +463,7 @@ uint8_t battle_loot_resolve(uint8_t *ids, uint8_t count) BANKED
     if (!got_mask)
         return 0;                           /* 全為 255 疊滿等不可加入項 */
     if (!need) {
-        memcpy(hero.man_goods, loot_sim, MAX_GOODS << 1);
+        commit_loot(loot_sim, 0);
         return got_mask;
     }
 
@@ -471,7 +486,7 @@ uint8_t battle_loot_resolve(uint8_t *ids, uint8_t count) BANKED
             && !sim_add(loot_final, MAX_GOODS, ids[i]))
             return 0;                       /* 原子守門：絕不提交半套結果 */
     }
-    memcpy(hero.man_goods, loot_final, MAX_GOODS << 1);
+    commit_loot(loot_final, candidate_count);
     return got_mask;
 }
 

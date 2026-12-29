@@ -16,6 +16,7 @@
 #include <gb/gb.h>
 #include <string.h>
 #include "link.h"
+#include "sram_layout.h"
 #include "fb.h"                 /* fb_stream_drain:進資料段前收乾畫面串流 */
 
 #define LK_HELLO 0xA5           /* 發送方同步字 */
@@ -49,8 +50,10 @@ uint8_t link_patience;  /* 0=握手期(視窗盡即失敗) 1=對局期(等對方
                          * 可等任意久,B 鍵取消)。link_init 清 0,
                          * nf.c 初始互換成功後置 1 */
 
-/* 環回緩衝(mock):SRAM bank0 尾段(net_pkt 0xBD80+250 之後) */
-__at(0xBE80) static uint8_t mock_buf[LINK_PKT_SIZE];
+__at(SRAM_LINK_MOCK) static uint8_t mock_buf[LINK_PKT_SIZE];
+#if SRAM_LINK_MOCK + LINK_PKT_SIZE > 0xC000 || (SRAM_LINK_MOCK + LINK_PKT_SIZE > SRAM_NET_PKT && SRAM_NET_PKT + LINK_PKT_SIZE > SRAM_LINK_MOCK)
+#error Link buffers overlap or exceed SRAM
+#endif
 
 /* 交換 1 位元組(全雙工)。master 供時鐘,交換後留 LK_GAP 步調間隙讓
  * slave 重裝 SB/SC;slave 以輪詢計數防死等。

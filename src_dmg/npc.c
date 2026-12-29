@@ -17,6 +17,7 @@
 #include "fb.h"
 #include "blit.h"
 #include "save.h"
+#include "victory.h"
 #include "gamedata.h"
 #include "goods.h"
 #include "le16_write_body.h"
@@ -222,7 +223,7 @@ static uint8_t sell_it(void)
 
     if (goods_id & 0x80)
         return 0;                           /* 裝備中不賣 */
-    x = find_goods(goods_id);
+    x = victory_consumable(goods_id);
     if (x == 0xFF)
         return 0;
     hero.man_goods[x + 1]--;

@@ -147,6 +147,7 @@ static void clear_apply(void)
 static void check_player(void)
 {
     uint8_t i, n;
+    uint8_t *slot = hero.man_goods;
 
     hero.man_attack = 0;                    /* 卸下所有武器裝備效果 */
     hero.man_defense = 0;
@@ -154,8 +155,13 @@ static void check_player(void)
     hero.man_armor = 0;
     hero.man_weapon = 0;
     memset(hero.man_equip, 0, sizeof hero.man_equip);
-    for (i = 0; i < MAX_GOODS * 2; i += 2)
-        hero.man_goods[i] &= 0x7F;
+    for (i = MAX_GOODS; i; i--, slot += 2) {
+        uint8_t id = slot[0] & 0x7F;
+        if (id >= GOODS_NUM)
+            slot[0] = slot[1] = 0;
+        else
+            slot[0] = id;
+    }
 
     for (n = 0; n < hero.man_kfnum; n++) {  /* 武功表合法性 */
         if (hero.man_kf[(uint8_t)(n << 2)] >= KF_NUM)

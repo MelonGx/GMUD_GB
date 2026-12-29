@@ -11,6 +11,7 @@
 #include <string.h>
 #include "game.h"
 #include "save.h"
+#include "victory.h"
 #include "text.h"
 #include "task.h"
 #include "task_msgs.h"
@@ -40,7 +41,6 @@
 #define NONE_PAI       0
 #define XIAOYAO_PAI    7
 #define DAODE_NPC     12
-#define BOSS1_NPC    126
 #define GOODMAN      160            /* h/gmud.h 道德閾值 */
 #define BADMAN       100
 
@@ -399,7 +399,7 @@ static void do_panyan(void)
 static const uint16_t boss_img_tbl[3] = { 479, 467, 478 };
 
 /* 等效 rank.s rank:等級評定 + 收場白 */
-static void rank_screen(void)
+static void rank_screen(uint8_t ex)
 {
     static uint8_t do_kill_v;
     static const uint8_t *rank_desc_v;
@@ -453,6 +453,9 @@ static void rank_screen(void)
         }
     } while (0);
     rank_desc_v = desc;
+    memcpy(varbuf, desc, 8);
+    victory_record(ex, varbuf);
+    scroll_text_28(ending_tbl[ex], ending_lines_tbl[ex], 0);
 
     fb_clear();
     fb_flush();
@@ -503,8 +506,8 @@ static uint8_t final_fight_item(void)
         fb_flush();
         return 0;                               /* 拒戰/逃 → 回地圖 */
     }
-    scroll_text_28(ending_tbl[ex], ending_lines_tbl[ex], 0);
-    rank_screen();
+    if (x == 3)
+        rank_screen(ex);
     return 1;                                   /* 通關 → exit_game */
 }
 

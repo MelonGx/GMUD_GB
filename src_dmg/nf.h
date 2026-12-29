@@ -3,10 +3,12 @@
 #define NF_H
 #include <stdint.h>
 #include <gb/gb.h>
+#include "sram_layout.h"
+#include "link.h"
 
 /* 封包(原版 data_size=250):[0..9]協議頭 [10..129]人物 [130..229]訊息。
  * SRAM bank0 常開,任何 bank 可讀寫。 */
-extern __at(0xBD80) uint8_t net_pkt[250];
+extern __at(SRAM_NET_PKT) uint8_t net_pkt[LINK_PKT_SIZE];
 #define NET_PKT_MSG (net_pkt + 130)
 
 extern uint8_t nf_over;         /* 網戰結束旗(退出/錯誤/勝負) */

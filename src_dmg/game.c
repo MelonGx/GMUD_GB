@@ -13,6 +13,7 @@
 #include <string.h>
 #include "game.h"
 #include "save.h"
+#include "victory.h"
 #include "text.h"
 #include "menu.h"
 #include "menutext.h"
@@ -309,10 +310,18 @@ static uint8_t show_speed_menu(void)
     return 0;                               /* 回功能選單 */
 }
 
-/* ---- 作弊選單(yobdc 專用) — 實作在 cheat.c (bank 29) ---- */
+static const uint8_t it_victory[] = "\xCD\xA8\xB9\xD8 ";  /* 通关 */
 static const uint8_t it_cheat[] = "\xD7\xF7\xB1\xD7 ";  /* 作弊 */
 
-static uint8_t show_cheat_menu(void)
+static uint8_t show_victory_menu(void) NONBANKED
+{
+    victory_page();
+    scroll_to_lcd();
+    fb_flush();
+    return 0;
+}
+
+static uint8_t show_cheat_menu(void) NONBANKED
 {
     cheat_main();
     scroll_to_lcd();
@@ -320,19 +329,19 @@ static uint8_t show_cheat_menu(void)
     return 0;
 }
 
-/* 功能選單:原版 4 項 + 速度 + 作弊(yobdc) */
-static const menu_fn sys_h[6] = {
+/* 功能選單:原版 4 項 + 速度 + 通關 + 作弊(yobdc) */
+static const menu_fn sys_h[7] = {
     show_neili_menu, show_practice, save_game, end_game,
-    show_speed_menu, show_cheat_menu,
+    show_speed_menu, show_victory_menu, show_cheat_menu,
 };
-static const uint8_t *const sys_items[6] = {
+static const uint8_t *const sys_items[7] = {
     mt_sys_menu_i0, mt_sys_menu_i1, mt_sys_menu_i2, mt_sys_menu_i3,
-    it_speed, it_cheat,
+    it_speed, it_victory, it_cheat,
 };
 static const cmenu_t sys_menu =
-    { 5, 1, 0, 1, MSTYLE_ARROW, 0, 0, sys_h, 0, sys_items, 0 };
-static const cmenu_t sys_menu_cheat =
     { 6, 1, 0, 1, MSTYLE_ARROW, 0, 0, sys_h, 0, sys_items, 0 };
+static const cmenu_t sys_menu_cheat =
+    { 7, 1, 0, 1, MSTYLE_ARROW, 0, 0, sys_h, 0, sys_items, 0 };
 
 static uint8_t show_sys_menu(void)
 {

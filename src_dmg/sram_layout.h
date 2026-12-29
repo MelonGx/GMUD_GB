@@ -15,7 +15,10 @@
 #define SRAM_TASK_GBUF       0xA370
 #define SRAM_HOME_BUF        0xA388
 #define SRAM_KMAP_NAME       0xA389
+#define SRAM_VICTORY         0xA450
 #define SRAM_QUEST_LIST      0xB340
+#define SRAM_NET_PKT         0xBD80
+#define SRAM_LINK_MOCK       0xBE80
 
 #define SRAM_SCRATCH_LEN     288
 #define SRAM_QUEST_TEMP_LEN   72
