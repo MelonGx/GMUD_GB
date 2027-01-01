@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""技能頁打勾回歸:注入基本拳腳+一門招式(八阵刀 kf=13? 用八卦掌 12),
+"""技能頁打勾回歸:注入基本拳脚+一門招式(八卦游身掌 kf=12),
 主選單→技能→拳脚→啟用招式→退回分類欄,驗證右面板該項有打勾
 (m_check 走 menu_set;舊 bug:show_menu_txt 寫死 0xFF 不打勾)。
 用法: py -3.12 tools/check_mark_test.py build/hero.gbc build/cm_out
@@ -25,7 +25,7 @@ enter_game(pb)          # 標題→建角→進地圖(建角流程上線後必�
 HERO = S["_hero"]
 OFF_USEKF, OFF_KFNUM, OFF_KF = 74, 79, 80
 
-# 注入:基本拳腳(1)lv30 + 八卦掌(12,kf_attr=0x00 HAND 類)lv50;未啟用
+# 注入:基本拳脚(1)lv30 + 八卦游身掌(12,kf_attr=0x00 HAND 類)lv50;未啟用
 kf = [(1, 30), (12, 50)]
 for i, (kid, lvl) in enumerate(kf):
     pb.memory[HERO + OFF_KF + i * 4 + 0] = kid
@@ -53,9 +53,9 @@ tap("a", 60)                # 進清單(左欄:拳脚)
 shot("C0_left_hand.png")
 tap("a", 50)                # 進右欄
 shot("C1_right.png")
-tap("down", 30)             # 移到八卦掌
+tap("down", 30)             # 移到八卦游身掌
 tap("a", 50)                # 啟用 → use_skills 回 1 退回左欄
-shot("C2_after_enable.png") # ★右面板應在八卦掌旁打勾
+shot("C2_after_enable.png") # ★右面板應在八卦游身掌旁打勾
 u = pb.memory[HERO + OFF_USEKF]
 ok = (u == (12 | 0x80))
 print("usekf[0] = 0x%02X =>" % u, "enabled OK" if ok else "FAIL")

@@ -27,10 +27,9 @@ for name in BANK0:
     if not d or "s" not in d:
         continue
     end = d["s"] + d.get("l", 0)
-    if d["s"] < 0x4000:                 # bank0 起始的段才受限
-        top = max(top, end)
-        if end > 0x4000:
-            bad.append((name, d["s"], end))
+    top = max(top, end)
+    if end > 0x4000:
+        bad.append((name, d["s"], end))
 
 # ---- bank1-31:_CODE_<n> 每段長度不得超過 0x4000 ----
 # banked 段一律從 0x4000 起,故只需看長度 l__CODE_<n>。
@@ -43,6 +42,8 @@ for name, d in segs.items():
     n, ln = int(m.group(1)), d["l"]
     if n == 0:
         continue
+    if ln and d.get("s") != (n << 16) + 0x4000:
+        sys.exit(f"check_home: FAIL bank{n} _CODE_{n} 起點錯誤 {d.get('s')}")
     if ln > 0x4000:
         over.append((n, ln))
     elif 0x4000 - ln < 64:
@@ -61,4 +62,13 @@ squeeze = [(n, f) for n, f in sorted(tight) if f]
 if squeeze:
     print("check_home: WARN 逼近上限 " +
           ", ".join(f"bank{n}={f}B" for n, f in squeeze))
+
+# 遊戲的 SP 由 0xE000 向下成長。戰鬥呼叫鏈約需 400 B，另留中斷空間。
+wram_end = segs.get("HEAP_END", {}).get("s")
+if wram_end is None or wram_end < 0xC000:
+    sys.exit("check_home: FAIL 無法確認 WRAM 結束位址")
+stack_space = 0xE000 - wram_end
+if stack_space < 512:
+    sys.exit(f"check_home: FAIL WRAM 留給堆疊的空間僅 {stack_space} B")
+print(f"check_home: WRAM end={wram_end:#x}, stack space={stack_space} B")
 print(f"check_home: OK bank0 top={top:#x} (剩 {0x4000 - top} 字節)")
